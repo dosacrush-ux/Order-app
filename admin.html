@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16100d">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="admin-manifest.json">
+<link rel="icon" type="image/png" href="admin-icon-192.png">
+<link rel="apple-touch-icon" href="admin-apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DC Admin">
 <title>Owner Dashboard · DC Amritsari Naan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,6 +278,7 @@ function bindSettings(){
   document.getElementById('applyall').onclick = () => { const v = document.getElementById('allnum').value.replace(/\D/g, ''); if (!/^[6-9]\d{9}$/.test(v)){ toast('सही 10 अंक का नंबर डालें', true); return; } DATA.outlets.forEach(o => o.whatsapp = v); setDirty(true); toast('सब पर लगा दिया, अब Save करें'); };
 }
 
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 boot();
 </script>
 </body>

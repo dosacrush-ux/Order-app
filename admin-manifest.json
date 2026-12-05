@@ -1,0 +1,17 @@
+{
+  "name": "DC Admin – Owner Dashboard",
+  "short_name": "DC Admin",
+  "description": "DC Amritsari Naan owner dashboard: menu, stock, outlets.",
+  "id": "/Order-app/admin.html",
+  "start_url": "/Order-app/admin.html",
+  "scope": "/Order-app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f0",
+  "theme_color": "#16100d",
+  "icons": [
+    { "src": "admin-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "admin-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "admin-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
