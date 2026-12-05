@@ -323,7 +323,7 @@ function renderHome(){
     ${cities.map(c => { const list = OUTLETS.filter(o => o.city === c); const brands = [...new Set(list.map(o => o.brand))].join(' · ');
       return `<button class="city" data-c="${c}"><img src="${IMG[CITY_INFO[c].img]}" alt=""><span class="cnt">${list.length} Outlet${list.length > 1 ? 's' : ''}</span>
         <div class="ct"><b>${c}<span class="hi">${CITY_INFO[c].hi}</span></b><span>${esc(brands)}</span></div><span class="go">${ARROW}</span></button>`; }).join('')}
-    <div class="foot">Pure Veg · 5% GST applicable<br>© DC Amritsari Naan · <a href="privacy.html" style="color:inherit">Privacy Policy</a></div></div>`;
+    <div class="foot">Pure Veg · 5% GST applicable<br>© DC Amritsari Naan · <a href="terms.html" style="color:inherit">Terms</a> · <a href="refund.html" style="color:inherit">Refund</a> · <a href="shipping.html" style="color:inherit">Delivery</a> · <a href="privacy.html" style="color:inherit">Privacy</a> · <a href="contact.html" style="color:inherit">Contact</a></div></div>`;
   document.getElementById('instBtn').onclick = async () => {
     if (deferredInstall){ deferredInstall.prompt(); const r = await deferredInstall.userChoice; deferredInstall = null; if (r && r.outcome === 'accepted') return; }
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
