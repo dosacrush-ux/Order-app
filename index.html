@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16100d">
 <title>DC Amritsari Naan · Order Direct on WhatsApp</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Dosa Crush aur Shree Amritsari ke outlets se seedha WhatsApp par order karein.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
@@ -60,6 +65,7 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 130px}
 .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--saffron),var(--orange2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:0 0 18px;color:rgba(255,255,255,.82);font-size:14px;line-height:1.6}
 .hero p b{color:#fff}
+.cta.inst{background:rgba(255,255,255,.14);box-shadow:none;border:1px solid rgba(255,255,255,.25);margin-left:6px}
 .cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;font-weight:700;padding:13px 20px;border-radius:16px;box-shadow:var(--sh2)}
 
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px}
@@ -305,7 +311,7 @@ function renderHome(){
       <div class="hlogos"><img class="hlogo" src="${IMG.logo}" alt="Dosa Crush"><span class="lsep"></span><img class="hlogo nh" src="${IMG.nhlogo}" alt="Shree Amritsari Naan House"></div><div class="tags"><span class="tag">⚡ Direct Kitchen Link</span><span class="tag">📍 Jabalpur · Surat · Indore</span></div>
       <h1>Garma-garam khana,<br><em>Order Direct on WhatsApp</em></h1>
       <p>Pehle apna <b>City (शहर)</b> chunein, phir nazdeeki <b>Outlet</b> aur menu se items add karein. Order seedha outlet ke WhatsApp par jayega — payment &amp; confirmation ke baad aap <b>Rapido / Porter</b> se pickup kar sakte hain.</p>
-      <button class="cta" id="ctaBtn">Order Now ${ARROW}</button>
+      <button class="cta" id="ctaBtn">Order Now ${ARROW}</button> <button class="cta inst" id="instBtn" style="display:${deferredInstall ? 'inline-flex' : 'none'}">📲 Install App</button>
     </section>
     <div class="how">
       <div><i>📍</i><b>City &amp; Outlet</b><span>${OUTLETS.length} branches live</span></div>
@@ -317,7 +323,8 @@ function renderHome(){
     ${cities.map(c => { const list = OUTLETS.filter(o => o.city === c); const brands = [...new Set(list.map(o => o.brand))].join(' · ');
       return `<button class="city" data-c="${c}"><img src="${IMG[CITY_INFO[c].img]}" alt=""><span class="cnt">${list.length} Outlet${list.length > 1 ? 's' : ''}</span>
         <div class="ct"><b>${c}<span class="hi">${CITY_INFO[c].hi}</span></b><span>${esc(brands)}</span></div><span class="go">${ARROW}</span></button>`; }).join('')}
-    <div class="foot">Pure Veg · 5% GST applicable<br>© DC Amritsari Naan</div></div>`;
+    <div class="foot">Pure Veg · 5% GST applicable<br>© DC Amritsari Naan · <a href="privacy.html" style="color:inherit">Privacy Policy</a></div></div>`;
+  document.getElementById('instBtn').onclick = async () => { if (!deferredInstall) return; deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render(); };
   document.getElementById('ctaBtn').onclick = () => document.getElementById('cityHead').scrollIntoView({ behavior: 'smooth', block: 'start' });
   app.querySelectorAll('.city').forEach(b => b.onclick = () => go({ city: b.dataset.c }));
   updateCartBar();
@@ -489,6 +496,9 @@ function sendOrder(){
 }
 
 document.getElementById('logo').innerHTML = `<img src="${IMG.mascot}" alt="">`;
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (!state.city) render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 history.replaceState(state, '');
 checkCartVer();
 render();

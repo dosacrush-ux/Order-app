@@ -1,0 +1,19 @@
+{
+  "name": "DC Amritsari Naan – Order Online",
+  "short_name": "DC Order",
+  "description": "Dosa Crush aur Shree Amritsari ke outlets se seedha WhatsApp par order karein.",
+  "id": "/Order-app/",
+  "start_url": "/Order-app/",
+  "scope": "/Order-app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f0",
+  "theme_color": "#16100d",
+  "lang": "hi-IN",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
