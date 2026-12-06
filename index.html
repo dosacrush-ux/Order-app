@@ -469,7 +469,7 @@ function updateCartBar(anim){
 document.getElementById('cartBtn').onclick = () => openCart();
 
 function openSheet(html){ sheet.innerHTML = '<div class="grab"></div>' + html; sheet.classList.add('show'); sheetBg.classList.add('show'); }
-function closeSheet(){ sheet.classList.remove('show'); sheetBg.classList.remove('show'); }
+function closeSheet(){ trackingId = null; sheet.classList.remove('show'); sheetBg.classList.remove('show'); }
 sheetBg.onclick = closeSheet;
 
 let cust = { name: '', phone: '', note: '' };
@@ -578,8 +578,11 @@ async function payOnline(){
 /* ---------- order tracking ---------- */
 const ST_STEPS = [['placed', 'Order Received', 'Outlet ko order mil gaya'], ['accepted', 'Preparing', 'Khana ban raha hai'], ['ready', 'Ready for Pickup', 'Outlet se le jaayein'], ['completed', 'Completed', 'Dhanyavaad! 🙏']];
 let trackTimer = null;
+let trackingId = null;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && trackingId && sheet.classList.contains('show')) openTrack(trackingId); });
+window.addEventListener('focus', () => { if (trackingId && sheet.classList.contains('show')) openTrack(trackingId); });
 async function openTrack(orderId){
-  clearTimeout(trackTimer);
+  clearTimeout(trackTimer); trackingId = orderId;
   const mine = myOrders().find(x => x.orderId === orderId); if (!mine) return;
   let v;
   try { v = await callFn('orderStatus', { orderId, token: mine.token }); }
