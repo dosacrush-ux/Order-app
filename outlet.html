@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d24">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="outlet-manifest.json">
+<link rel="icon" type="image/png" href="outlet-icon-192.png">
+<link rel="apple-touch-icon" href="outlet-icon-192.png">
+<title>Outlet Orders · DC Amritsari Naan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f3d24;--green:#1a9b4a;--orange:#f05a1a;--cream:#f6f8f4;--line:#dfe8de;--muted:#6f7d72;--text:#14201a;--red:#e0352b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Poppins,system-ui,sans-serif;background:var(--cream);color:var(--text);font-size:15px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.top .lg{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#ffc531,var(--orange));display:grid;place-items:end center;overflow:hidden;flex:none}
+.top .lg img{height:37px}
+.top b{display:block;font-size:16px}.top span{display:block;font-size:11.5px;color:rgba(255,255,255,.7)}
+.top .r{margin-left:auto;display:flex;gap:8px}
+.pill{white-space:nowrap;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 11px;font-size:12.5px;font-weight:600;color:#fff}
+.pill.live{background:#1aa260}.pill.off{background:#e0352b}
+main{max-width:820px;margin:0 auto;padding:12px 12px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(10,40,20,.06)}
+.lbl{font-size:12.5px;font-weight:700;color:#4e5d52;margin:10px 2px 5px;display:block}
+.in{width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:14px;background:#fff;outline:none}
+.btn{background:var(--green);color:#fff;font-weight:700;border-radius:14px;padding:13px 18px}
+.btn.full{width:100%}.btn.org{background:var(--orange)}.btn.sec{background:#fff;border:1.5px solid var(--line);color:var(--text)}.btn.red{background:#fff;border:1.5px solid #f3c2bd;color:var(--red)}
+.btn:disabled{opacity:.5}
+.msg{font-size:13px;margin-top:10px;font-weight:600;min-height:18px;color:var(--red)}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.5}
+.tabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:64px;background:var(--cream);padding:8px 0;z-index:15;overflow-x:auto}
+.tab{flex:1;white-space:nowrap;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 8px;font-weight:700;font-size:13.5px}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab i{font-style:normal;display:inline-block;min-width:22px;padding:1px 6px;margin-left:4px;border-radius:10px;background:#e8efe7;color:var(--text);font-size:12px}
+.tab.on i{background:#fff}.tab.hot i{background:var(--red);color:#fff}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}.sum b{display:block;font-size:18px}.sum small{color:var(--muted);font-size:11.5px}
+.ord{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.ord.new{border-color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(224,53,43,.18)}}
+.oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.oh b{font-size:18px}
+.st{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:20px;background:#e8efe7}
+.st.placed{background:var(--red);color:#fff}.st.accepted{background:#fff1d6;color:#8a5a00}.st.ready{background:#dff3e6;color:#0f6b33}.st.rejected,.st.cancelled{background:#fde9e7;color:var(--red)}
+.ago{margin-left:auto;font-size:12px;color:var(--muted)}
+.oo{font-size:12px;color:var(--muted);margin-top:2px}
+.items{margin:10px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:8px 0}
+.items div{display:flex;gap:8px;padding:3px 0;font-size:14.5px}.items .q{font-weight:800;min-width:34px}.items .p{margin-left:auto;color:var(--muted);font-size:13px}
+.cust{display:flex;gap:10px;align-items:center;font-size:14px}.cust a{color:var(--green);font-weight:700;text-decoration:none}
+.note{background:#fff7e0;border-radius:10px;padding:7px 10px;font-size:13.5px;margin-top:8px}
+.tot{display:flex;justify-content:space-between;font-weight:800;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.acts .btn{flex:1;padding:12px 10px}
+.prep{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.prep button{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 4px;font-weight:700;background:#f4f8f3}
+.timer{font-weight:700;font-size:13px}.timer.late{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.shift{text-align:center;padding:30px 16px}.shift .big{font-size:62px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;font-weight:800;padding:12px calc(10px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom));z-index:40;display:none}
+.bar.show{display:block}
+.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;z-index:50;display:none;max-width:90%}
+</style>
+</head>
+<body>
+<div class="top"><div class="lg"><img id="lgimg" alt=""></div><div><b id="ttl">Outlet Orders</b><span id="sub">DC Amritsari Naan · Partner</span></div><div class="r"><button class="pill" id="snd" style="display:none">🔔 Ring ON</button><button class="pill" id="logout" style="display:none">Logout</button></div></div>
+<main id="app"><div class="card" style="text-align:center">लोड हो रहा है…</div></main>
+<div class="bar" id="bar">🔔 NAYA ORDER — Accept karein</div>
+<div class="toast" id="toast"></div>
+<script>
+const OWNER_EMAIL = 'dosacrush@gmail.com';
+const firebaseConfig = {
+  apiKey: "AIzaSyDlY6DRaFnLkpYV9AXptOWkO-eWdFAbSCk",
+  authDomain: "dosa-crush-order.firebaseapp.com",
+  projectId: "dosa-crush-order",
+  storageBucket: "dosa-crush-order.firebasestorage.app",
+  messagingSenderId: "255609278769",
+  appId: "1:255609278769:web:d61ad585941dff47782010"
+};
+const LOGO = "data:image/png;base64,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";
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const FN = 'https://asia-south1-dosa-crush-order.cloudfunctions.net/';
+const app = document.getElementById('app');
+document.getElementById('lgimg').src = LOGO;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rs = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN');
+function toast(t){ const x = document.getElementById('toast'); x.textContent = t; x.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => x.style.display = 'none', 2600); }
+
+let FB, auth, db, user, OUTLETS = [], myIds = [], orders = [], tab = 'placed', unsub = null, filterId = '';
+
+/* ---------- ring ---------- */
+let ac = null, ringOn = true, ringTimer = null, seen = new Set(), firstSnap = true;
+function beep(){
+  if (!ac) return;
+  const t = ac.currentTime;
+  [0, .3, .6].forEach((d, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'square'; o.frequency.value = i % 2 ? 660 : 990;
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.9, t + d + .02); g.gain.exponentialRampToValueAtTime(0.0001, t + d + .26);
+    o.connect(g).connect(ac.destination); o.start(t + d); o.stop(t + d + .28);
+  });
+  if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+}
+function updateRing(){
+  const pending = orders.filter(o => o.status === 'placed').length;
+  document.getElementById('bar').classList.toggle('show', pending > 0);
+  document.title = pending ? `(${pending}) 🔔 NAYA ORDER` : 'Outlet Orders';
+  if (pending && ringOn){ if (!ringTimer){ beep(); ringTimer = setInterval(beep, 1500); } }
+  else { clearInterval(ringTimer); ringTimer = null; }
+}
+let wake = null;
+async function keepAwake(){ try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) keepAwake(); });
+
+/* ---------- boot ---------- */
+async function boot(){
+  try {
+    const [a, au, fs] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
+    FB = Object.assign({}, a, au, fs);
+    const fApp = FB.initializeApp(firebaseConfig);
+    auth = FB.getAuth(fApp); db = FB.getFirestore(fApp);
+    FB.onAuthStateChanged(auth, u => { user = u; if (u) afterLogin(); else showLogin(); });
+  } catch (e){ app.innerHTML = `<div class="card"><b>Internet se jud nahi paaye.</b><p class="hint">${esc(e.message)}</p></div>`; }
+}
+function showLogin(msg){
+  if (unsub){ unsub(); unsub = null; } orders = []; updateRing();
+  document.getElementById('logout').style.display = 'none'; document.getElementById('snd').style.display = 'none';
+  app.innerHTML = `<div class="card"><h2 style="margin:4px 0 6px">🏪 Outlet Login</h2><p class="hint">Owner ne jo email aur password diya hai, wahi daalein.</p>
+    <label class="lbl">Email</label><input class="in" id="em" type="email" autocomplete="username">
+    <label class="lbl">Password</label><input class="in" id="pw" type="password" autocomplete="current-password">
+    <div class="msg" id="lmsg">${esc(msg || '')}</div><button class="btn full" id="lbtn">Login</button></div>`;
+  const go = async () => {
+    const m = document.getElementById('lmsg'); m.textContent = '';
+    try { document.getElementById('lbtn').disabled = true; await FB.signInWithEmailAndPassword(auth, document.getElementById('em').value.trim(), document.getElementById('pw').value); }
+    catch (e){ m.textContent = 'Login nahi hua: email ya password galat hai.'; document.getElementById('lbtn').disabled = false; }
+  };
+  document.getElementById('lbtn').onclick = go;
+  document.getElementById('pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+document.getElementById('logout').onclick = () => { if (confirm('Logout karein? Iske baad naye order ki ring nahi bajegi.')) FB.signOut(auth); };
+document.getElementById('snd').onclick = () => { ringOn = !ringOn; const b = document.getElementById('snd'); b.textContent = ringOn ? '🔔 Ring ON' : '🔕 Ring OFF'; b.className = 'pill' + (ringOn ? '' : ' off'); updateRing(); };
+
+async function afterLogin(){
+  app.innerHTML = '<div class="card">Outlet load ho raha hai…</div>';
+  document.getElementById('logout').style.display = '';
+  try {
+    const d = await FB.getDoc(FB.doc(db, 'app', 'data'));
+    OUTLETS = d.exists() ? (JSON.parse(d.data().json).outlets || []) : [];
+    const email = (user.email || '').toLowerCase();
+    if (email === OWNER_EMAIL) myIds = OUTLETS.map(o => o.id);
+    else {
+      const s = await FB.getDoc(FB.doc(db, 'staff', email));
+      myIds = s.exists() ? (s.data().outlets || []) : [];
+    }
+  } catch (e){ app.innerHTML = `<div class="card"><b>Load nahi hua</b><p class="hint">${esc(e.message)}</p><button class="btn" onclick="afterLogin()">Dobara</button></div>`; return; }
+  if (!myIds.length){ app.innerHTML = `<div class="card"><b>Is account ko koi outlet nahi diya gaya.</b><p class="hint">Owner se kahein ki Dashboard → Staff me aapka email jodein. (${esc(user.email)})</p></div>`; return; }
+  const names = myIds.map(id => (OUTLETS.find(o => o.id === id) || {}).area || id);
+  document.getElementById('ttl').textContent = myIds.length === 1 ? names[0] : myIds.length + ' Outlets';
+  document.getElementById('sub').textContent = user.email;
+  app.innerHTML = `<div class="card shift"><div class="big">🔔</div><h2>Shift shuru karein</h2><p class="hint">Button dabane ke baad naye order par phone zor se bajega.<br>Phone/tablet ko charging par rakhein aur ye screen khuli rakhein.</p>
+    <button class="btn full org" id="start" style="font-size:17px;padding:16px">▶ Shift Shuru Karein</button></div>`;
+  document.getElementById('start').onclick = () => {
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+    beep(); keepAwake();
+    document.getElementById('snd').style.display = '';
+    listen();
+  };
+}
+
+function listen(){
+  if (unsub) unsub();
+  const since = FB.Timestamp.fromMillis(Date.now() - 20 * 3600e3);
+  const ids = myIds.slice(0, 30);
+  const q = FB.query(FB.collection(db, 'orders'), FB.where('outlet', 'in', ids), FB.where('createdAt', '>=', since), FB.orderBy('createdAt', 'desc'));
+  firstSnap = true;
+  unsub = FB.onSnapshot(q, snap => {
+    orders = snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(o => o.status !== 'pending_payment' && o.status !== 'abandoned');
+    const fresh = orders.filter(o => o.status === 'placed' && !seen.has(o.id));
+    fresh.forEach(o => seen.add(o.id));
+    if (fresh.length && !firstSnap){ tab = 'placed'; toast('🔔 Naya order ' + fresh[0].code); }
+    firstSnap = false;
+    updateRing(); draw();
+  }, e => { app.innerHTML = `<div class="card"><b>Orders load nahi hue</b><p class="hint">${esc(e.message)}</p><button class="btn" onclick="listen()">Dobara</button></div>`; });
+  draw();
+}
+
+/* ---------- UI ---------- */
+const TABS = [['placed', 'Naye'], ['accepted', 'Ban raha'], ['ready', 'Ready'], ['done', 'Ho gaye']];
+const inTab = (o, t) => t === 'done' ? ['completed', 'rejected', 'cancelled'].includes(o.status) : o.status === t;
+const ago = ms => { const m = Math.floor((Date.now() - ms) / 60000); return m < 1 ? 'abhi' : m < 60 ? m + ' min pehle' : Math.floor(m / 60) + ' ghante pehle'; };
+const tms = t => t && t.toMillis ? t.toMillis() : Date.now();
+
+function draw(){
+  if (!unsub) return;
+  const list = orders.filter(o => !filterId || o.outlet === filterId);
+  const today = list.filter(o => ['accepted', 'ready', 'completed'].includes(o.status));
+  let h = '';
+  if (myIds.length > 1) h += `<select class="in" id="flt" style="margin-bottom:10px"><option value="">Sabhi outlets (${myIds.length})</option>${myIds.map(id => { const o = OUTLETS.find(x => x.id === id) || {}; return `<option value="${id}" ${filterId === id ? 'selected' : ''}>${esc(o.brand || '')} · ${esc(o.area || id)}</option>`; }).join('')}</select>`;
+  h += `<div class="sum"><div><b>${today.length}</b><small>Aaj ke orders</small></div><div><b>${rs(today.reduce((a, o) => a + o.bill.grand, 0))}</b><small>Online sale</small></div><div><b>${list.filter(o => o.status === 'rejected').length}</b><small>Reject</small></div></div>`;
+  h += `<div class="tabs">${TABS.map(([k, l]) => { const n = list.filter(o => inTab(o, k)).length; return `<button class="tab ${tab === k ? 'on' : ''} ${k === 'placed' && n ? 'hot' : ''}" data-t="${k}">${l}<i>${n}</i></button>`; }).join('')}</div>`;
+  const show = list.filter(o => inTab(o, tab));
+  h += show.length ? show.map(card).join('') : `<div class="empty">${tab === 'placed' ? '🙂 Abhi koi naya order nahi.<br>Naya order aate hi ring bajegi.' : 'Kuch nahi hai.'}</div>`;
+  app.innerHTML = h;
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+  const f = document.getElementById('flt'); if (f) f.onchange = () => { filterId = f.value; draw(); };
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.id, b.dataset.a, b.dataset.m));
+}
+function card(o){
+  const out = OUTLETS.find(x => x.id === o.outlet) || {};
+  const STL = { placed: 'NAYA', accepted: 'BAN RAHA', ready: 'READY', completed: 'DONE', rejected: 'REJECTED', cancelled: 'CANCELLED' };
+  let timer = '';
+  if (o.status === 'accepted' && o.acceptedAt && o.prepMins){ const left = Math.round((tms(o.acceptedAt) + o.prepMins * 60000 - Date.now()) / 60000); timer = `<span class="timer ${left < 0 ? 'late' : ''}">${left >= 0 ? '⏱ ' + left + ' min baaki' : '⚠ ' + (-left) + ' min late'}</span>`; }
+  let acts = '';
+  if (o.status === 'placed') acts = `<div class="hint" style="margin-top:10px;font-weight:700">Kitne minute me ready hoga?</div><div class="prep">${[10, 15, 20, 30].map(m => `<button data-id="${o.id}" data-a="accept" data-m="${m}">${m} min</button>`).join('')}</div><div class="acts"><button class="btn red" data-id="${o.id}" data-a="reject">✕ Reject</button></div>`;
+  else if (o.status === 'accepted') acts = `<div class="acts"><button class="btn" data-id="${o.id}" data-a="ready">✅ Order Ready</button><button class="btn red" data-id="${o.id}" data-a="reject" style="flex:.5">Reject</button></div>`;
+  else if (o.status === 'ready') acts = `<div class="acts"><button class="btn" data-id="${o.id}" data-a="complete">🤝 Customer ko de diya</button></div>`;
+  return `<div class="ord ${o.status === 'placed' ? 'new' : ''}">
+    <div class="oh"><b>${esc(o.code)}</b><span class="st ${o.status}">${STL[o.status] || o.status}</span>${o.test ? '<span class="st">TEST</span>' : ''}${timer}<span class="ago">${ago(tms(o.placedAt || o.createdAt))}</span></div>
+    ${myIds.length > 1 ? `<div class="oo">${esc(out.brand || '')} · ${esc(out.area || o.outlet)}</div>` : ''}
+    <div class="items">${o.lines.map(l => `<div><span class="q">${l.qty} ×</span><span>${esc(l.name)}</span><span class="p">${l.mrp ? 'MRP' : rs(l.total)}</span></div>`).join('')}</div>
+    <div class="cust">👤 ${esc(o.customer.name)} · <a href="tel:+91${esc(o.customer.phone)}">📞 ${esc(o.customer.phone)}</a> <span class="hint">· Takeaway</span></div>
+    ${o.customer.note ? `<div class="note">📝 ${esc(o.customer.note)}</div>` : ''}
+    <div class="tot"><span>✅ Online PAID</span><span>${rs(o.bill.grand)}</span></div>${o.bill.hasMrp ? '<div class="hint">+ MRP items counter par lene hain</div>' : ''}
+    ${o.status === 'rejected' ? `<div class="hint">Reason: ${esc(o.rejectReason || '')} · Refund: ${o.refund ? esc(o.refund.status) : '—'}</div>` : ''}
+    ${acts}</div>`;
+}
+async function act(id, action, m){
+  let reason = '';
+  if (action === 'reject'){
+    reason = prompt('Reject kyon? (customer ko dikhega)\n1 = Item khatam\n2 = Outlet bahut busy\n3 = Outlet band ho raha hai\nYa apna reason likhein', '1');
+    if (reason === null) return;
+    reason = { '1': 'Item out of stock', '2': 'Outlet is too busy right now', '3': 'Outlet is closing' }[reason.trim()] || reason.trim() || 'Outlet could not take the order';
+    if (!confirm('Order reject karein? Customer ko poora refund jayega.')) return;
+  }
+  app.querySelectorAll(`[data-id="${id}"]`).forEach(b => b.disabled = true);
+  try {
+    const tok = await user.getIdToken();
+    const r = await fetch(FN + 'staffAction', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ data: { orderId: id, action, prepMins: Number(m) || undefined, reason } }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.error || !r.ok) throw new Error((j.error && j.error.message) || 'Server error ' + r.status);
+    toast({ accept: '✅ Accept ho gaya', reject: 'Reject + refund shuru', ready: '✅ Ready mark hua', complete: '🤝 Complete' }[action]);
+    if (action === 'accept') tab = 'accepted';
+  } catch (e){ alert('Nahi hua: ' + e.message); app.querySelectorAll(`[data-id="${id}"]`).forEach(b => b.disabled = false); }
+}
+setInterval(() => { if (unsub && tab === 'accepted') draw(); }, 30000);
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+</script>
+</body>
+</html>

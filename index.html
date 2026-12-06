@@ -193,6 +193,12 @@ main{max-width:760px;margin:0 auto;padding:14px 14px 130px}
 .wa.alt{background:#fff;color:#128c4a;border:2px solid #25d366;box-shadow:none;font-size:15px;padding:13px}
 .wa.alt svg{fill:#25d366;color:#25d366}
 .paid{text-align:center;padding:8px 4px 10px}.paid .tick{width:72px;height:72px;margin:6px auto 10px;border-radius:50%;background:#1aa260;color:#fff;font-size:40px;display:grid;place-items:center;box-shadow:0 10px 24px rgba(26,162,96,.35)}.paid p{color:#5b4b40;font-size:14px}
+.obanner{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid #1aa260;border-radius:18px;padding:12px 14px;margin:4px 0 12px;box-shadow:0 8px 20px rgba(26,162,96,.18);font:inherit;color:inherit}
+.obanner>span:first-child{font-size:24px}.obanner div{flex:1}.obanner small{display:block;color:#5b4b40;font-size:12px}.obanner>span:last-child{font-size:24px;color:#1aa260}
+.trk{display:grid;gap:4px;margin:14px 0 4px}.ts{display:flex;gap:12px;align-items:center;padding:8px 4px;opacity:.45}.ts.on,.ts.done{opacity:1}
+.ts .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eadbd0;font-weight:800;font-size:13px;flex:none}.ts.done .dot{background:#1aa260;color:#fff}.ts.on .dot{background:#f05a1a;color:#fff;box-shadow:0 0 0 6px rgba(240,90,26,.18)}
+.ts small{display:block;color:#7a6a5e;font-size:12px}.trk-bad{background:#fff1ec;border:1px solid #f6c7b4;border-radius:14px;padding:12px 14px;margin:14px 0 4px;font-size:14px;line-height:1.5}
+a.wa{box-sizing:border-box}
 .steps2{display:grid;gap:8px;margin-top:14px}
 .steps2 div{display:flex;gap:10px;align-items:center;font-size:12.5px;color:#5a4a3e;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .steps2 i{font-style:normal;font-size:18px}
@@ -317,7 +323,7 @@ function render(){
 function renderHome(){
   setTop('DC Amritsari Naan', 'Direct WhatsApp Order · Zero Platform Commission', 1);
   const cities = Object.keys(CITY_INFO).filter(c => OUTLETS.some(o => o.city === c));
-  app.innerHTML = `<div class="fade">
+  app.innerHTML = `<div class="fade">${activeOrderBanner()}
     <section class="hero"><div class="bg" style="background-image:url(${IMG.sthali})"></div>
       <div class="hlogos"><img class="hlogo" src="${IMG.logo}" alt="Dosa Crush"><span class="lsep"></span><img class="hlogo nh" src="${IMG.nhlogo}" alt="Shree Amritsari Naan House"></div><div class="tags"><span class="tag">⚡ Direct Kitchen Link</span><span class="tag">📍 Jabalpur · Surat · Indore</span></div>
       <h1>Garma-garam khana,<br><em>Order Direct on WhatsApp</em></h1>
@@ -527,30 +533,78 @@ function loadRzp(){
   if (window.Razorpay) return Promise.resolve();
   return rzpLoading || (rzpLoading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = ok; s.onerror = () => { rzpLoading = null; no(); }; document.head.appendChild(s); }));
 }
+const FN = 'https://asia-south1-' + FB_PROJECT + '.cloudfunctions.net/';
+async function callFn(name, data){
+  const r = await fetch(FN + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.error) throw new Error(j.error.message || 'Server error');
+  if (!r.ok) throw new Error('Server error ' + r.status);
+  return j.result;
+}
+function myOrders(){ try { return JSON.parse(localStorage.getItem('dc_orders') || '[]'); } catch (e) { return []; } }
+function saveMyOrder(o){ const l = myOrders().filter(x => x.orderId !== o.orderId); l.unshift(o); try { localStorage.setItem('dc_orders', JSON.stringify(l.slice(0, 10))); } catch (e) {} }
 async function payOnline(){
   if (!validForm()) return;
-  const err = document.getElementById('cErr'), btn = document.getElementById('payBtn'), o = outletObj(), t = totals(cartLines());
-  const oid = 'DC' + Date.now().toString().slice(-6);
-  btn.disabled = true; const lbl = btn.innerHTML; btn.textContent = 'Opening payment…';
-  try { await loadRzp(); } catch (e) { err.textContent = 'Payment load nahi hua — internet check karein'; btn.disabled = false; btn.innerHTML = lbl; return; }
+  const err = document.getElementById('cErr'), btn = document.getElementById('payBtn'), lbl = btn.innerHTML;
+  const reset = msg => { btn.disabled = false; btn.innerHTML = lbl; if (msg) err.textContent = msg; };
+  btn.disabled = true; btn.textContent = 'Bill ban raha hai…';
+  let ord;
+  try {
+    await loadRzp();
+    ord = await callFn('createOrder', { outlet: state.outlet, cart: cart(), customer: cust, dataVer: /^\d+$/.test(DATA_VER) ? DATA_VER : null });
+  } catch (e) {
+    if (e.message === 'MENU_CHANGED'){ await loadRemote(); reset('Menu update hua hai — cart check karke dobara try karein'); openCart(); return; }
+    reset(e.message || 'Payment shuru nahi hua — internet check karein'); return;
+  }
+  saveMyOrder({ orderId: ord.orderId, token: ord.token, code: ord.code, outlet: state.outlet, at: Date.now() });
   const rz = new Razorpay({
-    key: RZP_KEY, amount: t.grand * 100, currency: 'INR',
-    name: o.brand, description: `${o.area}, ${o.city} · Order ${oid}`, image: location.origin + location.pathname.replace(/[^/]*$/, '') + 'icon-192.png',
+    key: ord.keyId, order_id: ord.rzpOrderId, amount: ord.amount * 100, currency: 'INR',
+    name: outletObj().brand, description: ord.outletName + ' · Order ' + ord.code,
+    image: location.origin + location.pathname.replace(/[^/]*$/, '') + 'icon-192.png',
     prefill: { name: cust.name.trim(), contact: '+91' + cust.phone.trim() },
-    notes: { order: oid, outlet: o.id, customer: cust.name.trim() },
     theme: { color: '#f05a1a' },
-    handler: r => paidDone({ id: oid, pid: r.razorpay_payment_id, amount: t.grand, test: isTestKey() }),
-    modal: { ondismiss: () => { btn.disabled = false; btn.innerHTML = lbl; err.textContent = 'Payment cancel hua — dobara try karein'; } }
+    handler: async r => {
+      openSheet(`<div class="paid"><div class="tick">✓</div><h3>Payment ho gaya</h3><div class="sh-sub">Order ${esc(ord.code)} confirm ho raha hai…</div></div>`);
+      delete carts[state.outlet]; saveCarts(); updateCartBar(); refreshAll();
+      try { await callFn('verifyPayment', Object.assign({ orderId: ord.orderId, token: ord.token }, r)); } catch (e) {}
+      openTrack(ord.orderId);
+    },
+    modal: { ondismiss: () => reset('Payment cancel hua — dobara try karein') }
   });
   rz.on('payment.failed', r => { err.textContent = 'Payment fail: ' + ((r.error && r.error.description) || 'try again'); });
   rz.open();
 }
-function paidDone(p){
-  try { localStorage.setItem('dc_lastpaid', JSON.stringify({ ...p, outlet: state.outlet, at: Date.now() })); } catch (e) {}
-  openSheet(`<div class="paid"><div class="tick">✓</div><h3>Payment Successful${p.test ? ' (TEST)' : ''}</h3><div class="sh-sub">${rs(p.amount)} · Order ${esc(p.id)}<br>Payment ID: ${esc(p.pid)}</div>
-    <p>Ab order outlet ko WhatsApp par bhejein taaki kitchen shuru kare.</p>
-    <button class="wa" id="paidWa">${WA_ICON} Order outlet ko bhejein</button></div>`);
-  document.getElementById('paidWa').onclick = () => { sendOrder(p); delete carts[state.outlet]; saveCarts(); updateCartBar(); };
+
+/* ---------- order tracking ---------- */
+const ST_STEPS = [['placed', 'Order Received', 'Outlet ko order mil gaya'], ['accepted', 'Preparing', 'Khana ban raha hai'], ['ready', 'Ready for Pickup', 'Outlet se le jaayein'], ['completed', 'Completed', 'Dhanyavaad! 🙏']];
+let trackTimer = null;
+async function openTrack(orderId){
+  clearTimeout(trackTimer);
+  const mine = myOrders().find(x => x.orderId === orderId); if (!mine) return;
+  let v;
+  try { v = await callFn('orderStatus', { orderId, token: mine.token }); }
+  catch (e) { openSheet(`<h3>Order ${esc(mine.code)}</h3><div class="err">${esc(e.message)}</div><button class="wa alt" onclick="openTrack('${orderId}')">Dobara try karein</button>`); return; }
+  mine.status = v.status; saveMyOrder(mine);
+  const idx = ST_STEPS.findIndex(s => s[0] === v.status), bad = ['rejected', 'cancelled'].includes(v.status);
+  const o = OUTLETS.find(x => x.id === v.outletId) || {};
+  let body;
+  if (v.status === 'pending_payment' || v.status === 'abandoned') body = `<div class="trk-bad">Payment complete nahi hua. Paisa kata ho to 5–7 din me wapas aa jayega.</div>`;
+  else if (bad) body = `<div class="trk-bad"><b>${v.status === 'rejected' ? 'Outlet ne order cancel kiya' : 'Order cancel hua'}</b>${v.rejectReason ? '<br>' + esc(v.rejectReason) : ''}<br>₹${v.bill.grand} ka refund shuru ho gaya hai — 5–7 working days me account me aayega.</div>`;
+  else body = `<div class="trk">${ST_STEPS.map((s, i) => `<div class="ts ${i < idx ? 'done' : i === idx ? 'on' : ''}"><span class="dot">${i < idx ? '✓' : i + 1}</span><div><b>${s[1]}</b><small>${i === 1 && v.prepMins && idx === 1 ? 'Lagbhag ' + v.prepMins + ' min' : s[2]}</small></div></div>`).join('')}</div>`;
+  openSheet(`<h3>Order ${esc(v.code)}</h3><div class="sh-sub">${esc(v.outletName)}</div>${body}
+    <div class="box bill" style="margin-top:12px">${v.lines.map(l => `<div class="r"><span>${esc(l.name)} × ${l.qty}</span><span>${l.mrp ? 'MRP' : rs(l.total)}</span></div>`).join('')}
+      <div class="r tot"><span>Paid online</span><span>${rs(v.bill.grand)}</span></div>${v.bill.hasMrp ? '<div class="r" style="font-size:12px"><span>MRP items counter par pay karein</span></div>' : ''}</div>
+    ${v.status === 'placed' ? `<button class="wa alt" id="cxl" style="border-color:#e8420e;color:#e8420e">Order cancel karein (full refund)</button>` : ''}
+    ${o.whatsapp ? `<a class="wa alt" style="text-decoration:none" href="https://wa.me/91${o.whatsapp}?text=${encodeURIComponent('Order ' + v.code + ' ke baare me')}">${WA_ICON} Outlet se baat karein</a>` : ''}`);
+  const c = document.getElementById('cxl');
+  if (c) c.onclick = async () => { if (!confirm('Order cancel karein? Poora paisa wapas aayega.')) return; c.disabled = true; try { await callFn('cancelOrder', { orderId, token: mine.token }); } catch (e) { alert(e.message); } openTrack(orderId); };
+  if (['pending_payment', 'placed', 'accepted', 'ready'].includes(v.status)){
+    trackTimer = setTimeout(() => { if (sheet.classList.contains('show') && sheet.querySelector('h3') && sheet.querySelector('h3').textContent.includes(v.code)) openTrack(orderId); }, 6000);
+  }
+}
+function activeOrderBanner(){
+  const a = myOrders().find(x => Date.now() - x.at < 8 * 3600e3 && !['completed', 'rejected', 'cancelled', 'abandoned'].includes(x.status));
+  return a ? `<button class="obanner" onclick="openTrack('${a.orderId}')"><span>🧾</span><div><b>Aapka order ${esc(a.code)}</b><small>Status dekhne ke liye tap karein</small></div><span>›</span></button>` : '';
 }
 
 document.getElementById('logo').innerHTML = `<img src="${IMG.mascot}" alt="">`;

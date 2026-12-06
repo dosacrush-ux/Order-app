@@ -1,0 +1,17 @@
+{
+  "name": "DC Outlet – Order Partner",
+  "short_name": "DC Outlet",
+  "description": "DC Amritsari Naan outlet app: new order ring, accept, ready.",
+  "id": "/Order-app/outlet.html",
+  "start_url": "/Order-app/outlet.html",
+  "scope": "/Order-app/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f8f4",
+  "theme_color": "#0f3d24",
+  "icons": [
+    { "src": "outlet-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "outlet-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "outlet-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

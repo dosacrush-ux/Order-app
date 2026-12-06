@@ -180,11 +180,11 @@ function menuLabel(k){ const os = DATA.outlets.filter(o => o.menu === k); if (!o
 
 function render(){
   if (!menuKey || !DATA.menus[menuKey]) menuKey = Object.keys(DATA.menus)[0];
-  let h = `<div class="tabs"><button class="tab ${tab === 'menu' ? 'on' : ''}" data-t="menu">🍽️ मेन्यू / स्टॉक</button><button class="tab ${tab === 'out' ? 'on' : ''}" data-t="out">🏪 आउटलेट</button><button class="tab ${tab === 'set' ? 'on' : ''}" data-t="set">⚙️ सेटिंग</button></div>`;
-  if (tab === 'menu') h += menuHTML(); else if (tab === 'out') h += outletsHTML(); else h += settingsHTML();
+  let h = `<div class="tabs"><button class="tab ${tab === 'menu' ? 'on' : ''}" data-t="menu">🍽️ मेन्यू / स्टॉक</button><button class="tab ${tab === 'out' ? 'on' : ''}" data-t="out">🏪 आउटलेट</button><button class="tab ${tab === 'staff' ? 'on' : ''}" data-t="staff">👥 स्टाफ़</button><button class="tab ${tab === 'set' ? 'on' : ''}" data-t="set">⚙️ सेटिंग</button></div>`;
+  if (tab === 'menu') h += menuHTML(); else if (tab === 'out') h += outletsHTML(); else if (tab === 'staff') h += '<div id="staffBox"><div class="card">लोड हो रहा है…</div></div>'; else h += settingsHTML();
   app.innerHTML = h;
   app.querySelectorAll('.tab').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); window.scrollTo(0, 0); });
-  if (tab === 'menu') bindMenu(); else if (tab === 'out') bindOutlets(); else bindSettings();
+  if (tab === 'menu') bindMenu(); else if (tab === 'out') bindOutlets(); else if (tab === 'staff') loadStaff(); else bindSettings();
 }
 
 /* ---------- MENU ---------- */
@@ -273,7 +273,7 @@ function settingsHTML(){
     <label class="lbl">Razorpay Key ID</label><input class="in" id="rzpkey" value="${esc(DATA.razorpayKey || '')}" placeholder="rzp_test_... या rzp_live_...">
     <p class="hint">सिर्फ़ Key ID डालें (rzp_ से शुरू)। Key Secret यहाँ कभी न डालें। rzp_test वाली चाबी पर असली पैसे नहीं कटते।</p></div>
     <div class="card"><b>सारे नंबर एक साथ बदलें</b><p class="hint">सेंट्रल नंबर रखना हो तो यहाँ डालकर "सब पर लगाएँ" दबाएँ।</p><input class="in" id="allnum" inputmode="numeric" maxlength="10" placeholder="10 अंक का WhatsApp नंबर"><button class="btn sec full" id="applyall" style="margin-top:10px">सब आउटलेट पर लगाएँ</button></div>
-    <div class="card"><b>ऐप का लिंक</b><p class="hint">ग्राहक वाला ऐप: <a href="./" target="_blank">खोलें ↗</a></p></div>`;
+    <div class="card"><b>ऐप के लिंक</b><p class="hint">ग्राहक वाला ऐप: <a href="./" target="_blank">खोलें ↗</a><br>आउटलेट (ऑर्डर) ऐप: <a href="outlet.html" target="_blank">खोलें ↗</a> — आप इसी ईमेल से लॉगिन करके सभी आउटलेट के ऑर्डर देख सकते हैं।</p></div>`;
 }
 function bindSettings(){
   document.getElementById('parcel').oninput = e => { const v = Number(e.target.value); if (v >= 0){ DATA.parcel = v; setDirty(true); } };
@@ -281,6 +281,32 @@ function bindSettings(){
   document.getElementById('payon').onchange = e => { DATA.payOnline = e.target.checked; setDirty(true); };
   document.getElementById('rzpkey').oninput = e => { const v = e.target.value.trim(); if (!v || /^rzp_(test|live)_[A-Za-z0-9]+$/.test(v)){ DATA.razorpayKey = v; setDirty(true); } };
   document.getElementById('applyall').onclick = () => { const v = document.getElementById('allnum').value.replace(/\D/g, ''); if (!/^[6-9]\d{9}$/.test(v)){ toast('सही 10 अंक का नंबर डालें', true); return; } DATA.outlets.forEach(o => o.whatsapp = v); setDirty(true); toast('सब पर लगा दिया, अब Save करें'); };
+}
+
+/* ---------- STAFF ---------- */
+async function loadStaff(){
+  const box = document.getElementById('staffBox');
+  let list = [];
+  try { const s = await FB.getDocs(FB.collection(db, 'staff')); list = s.docs.map(d => Object.assign({ email: d.id }, d.data())); }
+  catch (e){ box.innerHTML = `<div class="card"><b>स्टाफ़ लिस्ट लोड नहीं हुई</b><p class="hint">${esc(e.message)}</p></div>`; return; }
+  const oname = id => { const o = DATA.outlets.find(x => x.id === id); return o ? o.area + ', ' + o.city : id; };
+  box.innerHTML = `<div class="card"><b>आउटलेट स्टाफ़ लॉगिन</b><p class="hint">1) Firebase Console → Authentication → Add user में स्टाफ़ का ईमेल और पासवर्ड बनाएँ।<br>2) फिर यहाँ वही ईमेल डालकर उसका आउटलेट चुनें।<br>3) स्टाफ़ फ़ोन पर <b>outlet.html</b> खोलकर लॉगिन करे।</p>
+    <label class="lbl">स्टाफ़ ईमेल</label><input class="in" id="stEm" type="email" placeholder="lig.outlet@gmail.com">
+    <label class="lbl">आउटलेट (एक या ज़्यादा)</label><div id="stOut">${DATA.outlets.map(o => `<label style="display:flex;gap:8px;align-items:center;padding:6px 2px;font-size:14px"><input type="checkbox" value="${o.id}"> ${esc(o.brand)} · ${esc(o.area)}, ${esc(o.city)}</label>`).join('')}</div>
+    <button class="btn full" id="stAdd" style="margin-top:10px">➕ स्टाफ़ जोड़ें / अपडेट करें</button></div>
+    ${list.length ? list.map(s => `<div class="card"><div class="row"><div><b style="word-break:break-all">${esc(s.email)}</b><div class="hint">${(s.outlets || []).map(oname).map(esc).join(' · ')}</div></div><button class="del" data-del="${esc(s.email)}" style="flex:none">🗑</button></div></div>`).join('') : '<p class="hint" style="text-align:center">अभी कोई स्टाफ़ नहीं जोड़ा गया।</p>'}`;
+  document.getElementById('stAdd').onclick = async () => {
+    const em = document.getElementById('stEm').value.trim().toLowerCase();
+    const outs = [...document.querySelectorAll('#stOut input:checked')].map(i => i.value);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast('सही ईमेल डालें', true); return; }
+    if (!outs.length){ toast('कम से कम एक आउटलेट चुनें', true); return; }
+    try { await FB.setDoc(FB.doc(db, 'staff', em), { outlets: outs, updatedAt: FB.serverTimestamp() }); toast('स्टाफ़ सेव हो गया'); loadStaff(); }
+    catch (e){ toast('सेव नहीं हुआ: ' + e.message, true); }
+  };
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm(b.dataset.del + ' को हटाएँ? इसके बाद वह ऑर्डर नहीं देख पाएगा।')) return;
+    try { await FB.deleteDoc(FB.doc(db, 'staff', b.dataset.del)); toast('हटा दिया'); loadStaff(); } catch (e){ toast(e.message, true); }
+  });
 }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
