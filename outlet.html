@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d24">
 <meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
 <link rel="manifest" href="outlet-manifest.json">
 <link rel="icon" type="image/png" href="outlet-icon-192.png">
 <link rel="apple-touch-icon" href="outlet-icon-192.png">
@@ -20,8 +21,9 @@ input,select{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
 .top .lg{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#ffc531,var(--orange));display:grid;place-items:end center;overflow:hidden;flex:none}
 .top .lg img{height:37px}
-.top b{display:block;font-size:16px}.top span{display:block;font-size:11.5px;color:rgba(255,255,255,.7)}
-.top .r{margin-left:auto;display:flex;gap:8px}
+.top>div:nth-child(2){min-width:0;flex:1}.top b,.top span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top b{display:block;font-size:16px}.top span{display:block;font-size:11.5px;color:rgba(255,255,255,.7);text-decoration:none}
+.top .r{margin-left:auto;display:flex;gap:8px;flex:none}
 .pill{white-space:nowrap;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 11px;font-size:12.5px;font-weight:600;color:#fff}
 .pill.live{background:#1aa260}.pill.off{background:#e0352b}
 main{max-width:820px;margin:0 auto;padding:12px 12px 90px}
@@ -120,7 +122,7 @@ async function boot(){
     FB = Object.assign({}, a, au, fs);
     const fApp = FB.initializeApp(firebaseConfig);
     auth = FB.getAuth(fApp); db = FB.getFirestore(fApp);
-    FB.onAuthStateChanged(auth, u => { user = u; if (u) afterLogin(); else showLogin(); });
+    FB.onAuthStateChanged(auth, u => { user = u; if (u) afterLogin(u); else { authRun++; showLogin(); } });
   } catch (e){ app.innerHTML = `<div class="card"><b>Internet se jud nahi paaye.</b><p class="hint">${esc(e.message)}</p></div>`; }
 }
 function showLogin(msg){
@@ -141,23 +143,27 @@ function showLogin(msg){
 document.getElementById('logout').onclick = () => { if (confirm('Logout karein? Iske baad naye order ki ring nahi bajegi.')) FB.signOut(auth); };
 document.getElementById('snd').onclick = () => { ringOn = !ringOn; const b = document.getElementById('snd'); b.textContent = ringOn ? '🔔 Ring ON' : '🔕 Ring OFF'; b.className = 'pill' + (ringOn ? '' : ' off'); updateRing(); };
 
-async function afterLogin(){
+let authRun = 0;
+async function afterLogin(u){
+  u = u || user; if (!u) { showLogin(); return; }
+  const my = ++authRun;
   app.innerHTML = '<div class="card">Outlet load ho raha hai…</div>';
   document.getElementById('logout').style.display = '';
   try {
     const d = await FB.getDoc(FB.doc(db, 'app', 'data'));
     OUTLETS = d.exists() ? (JSON.parse(d.data().json).outlets || []) : [];
-    const email = (user.email || '').toLowerCase();
+    const email = (u.email || '').toLowerCase();
     if (email === OWNER_EMAIL) myIds = OUTLETS.map(o => o.id);
     else {
       const s = await FB.getDoc(FB.doc(db, 'staff', email));
       myIds = s.exists() ? (s.data().outlets || []) : [];
     }
-  } catch (e){ app.innerHTML = `<div class="card"><b>Load nahi hua</b><p class="hint">${esc(e.message)}</p><button class="btn" onclick="afterLogin()">Dobara</button></div>`; return; }
-  if (!myIds.length){ app.innerHTML = `<div class="card"><b>Is account ko koi outlet nahi diya gaya.</b><p class="hint">Owner se kahein ki Dashboard → Staff me aapka email jodein. (${esc(user.email)})</p></div>`; return; }
+  } catch (e){ app.innerHTML = `<div class="card"><b>Load nahi hua</b><p class="hint">${esc(e.message)}</p><button class="btn" onclick="afterLogin(user)">Dobara</button></div>`; return; }
+  if (my !== authRun) return;
+  if (!myIds.length){ app.innerHTML = `<div class="card"><b>Is account ko koi outlet nahi diya gaya.</b><p class="hint">Owner se kahein ki Dashboard → Staff me aapka email jodein. (${esc(u.email)})</p></div>`; return; }
   const names = myIds.map(id => (OUTLETS.find(o => o.id === id) || {}).area || id);
   document.getElementById('ttl').textContent = myIds.length === 1 ? names[0] : myIds.length + ' Outlets';
-  document.getElementById('sub').textContent = user.email;
+  document.getElementById('sub').textContent = u.email;
   app.innerHTML = `<div class="card shift"><div class="big">🔔</div><h2>Shift shuru karein</h2><p class="hint">Button dabane ke baad naye order par phone zor se bajega.<br>Phone/tablet ko charging par rakhein aur ye screen khuli rakhein.</p>
     <button class="btn full org" id="start" style="font-size:17px;padding:16px">▶ Shift Shuru Karein</button></div>`;
   document.getElementById('start').onclick = () => {
